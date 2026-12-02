@@ -6,7 +6,7 @@ in vec2 ourTexCoord;
 
 uniform sampler2D ourTexture;
 uniform sampler2D ourTexture2;
-uniform float setTextureInput; //parameter to vary the amount the two textures are visible
+uniform float setTextureInput; //parameter to vary the amount texture are visible
 
 void main()
 {

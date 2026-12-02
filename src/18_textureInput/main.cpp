@@ -193,9 +193,7 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT);
 
         //use setTextureInput function to set the value of textureInput uniform variable in the fragment shader
-        printf("Current textureInput value: %.2f\n", textureInput);
         setTextureInput(ourShader, textureInput);
-        printf("Current textureInput value: %.2f\n", textureInput);
 
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, texture1);
