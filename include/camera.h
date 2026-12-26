@@ -62,7 +62,7 @@ class Camera {
         return myLookAtFunction(Position, Position + Front, WorldUp);
     }
 
-    //camera that only walk front
+    
     void ProcessKeyboard(CameraMovement direction, float deltaTime)
     {
         float velocity = MovementSpeed * deltaTime;
