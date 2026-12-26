@@ -56,10 +56,10 @@ class Camera {
         updateCameraVectors();
     }
 
-    // returns the view matrix calculated using Euler Angles and the LookAt Matrix
+    // returns the view matrix calculated using Euler Angles and Matrix
     glm::mat4 GetViewMatrix()
     {
-        return glm::lookAt(Position, Position + Front, Up);
+        return myLookAtFunction(Position, Position + Front, WorldUp);
     }
 
     //camera that only walk front
@@ -75,7 +75,7 @@ class Camera {
         if (direction == RIGHT)
             Position += Right * velocity;
         // make sure the user stays at the ground level
-            Position.y = 0.0f; // <-- this one-liner keeps the user at the ground level (xz plane)
+            //Position.y = 0.0f; // <-- this one-liner keeps the user at the ground level (xz plane)
     }
 
     // processes input received from a mouse input system. Expects the offset value in both the x and y direction.
@@ -108,6 +108,59 @@ class Camera {
             Zoom = 1.0f;
         if (Zoom > 45.0f)
             Zoom = 45.0f;
+    }
+
+    //myLookAt function
+    /*
+    We want to define the camera position and orientation (View Matrix).
+    -- First, we find the camera's orthonormal basis vectors:
+    1. Subtract eye position from target position and normalize to find 'forward' (direction camera looks).
+    2. Take the cross product of 'forward' and 'up' (and normalize) to find the 'right' vector (+X).
+    3. Take the cross product of 'right' and 'forward' to find the 'trueUp' vector (+Y).
+    (Note: OpenGL's camera looks down -Z, so '-forward' represents the camera's +Z axis.)
+
+    -- Second, we find the translation vector:
+    Negate the eye position (-eye) so we can shift the world to the camera's origin.
+
+    -- Third, we fill in the 4x4 View Matrix (remembering GLM uses matrix[column][row]):
+    1. Place the 'right', 'trueUp', and '-forward' vectors into the first three rows (columns 0–2).
+    2. Calculate the fourth column (index 3) by taking the dot product of the negated 'translation'
+      vector with 'right', 'trueUp', and '-forward' respectively (this combines rotation and translation).
+    */
+    glm::mat4 myLookAtFunction(glm::vec3 eye, glm::vec3 target, glm::vec3 up)
+    {
+        // Step 1: Calculate the forward vector
+        glm::vec3 forward = glm::normalize(target - eye);
+
+        // Step 2: Calculate the right vector
+        glm::vec3 right = glm::normalize(glm::cross(forward, up));
+
+        // Step 3: Calculate the true up vector
+        glm::vec3 trueUp = glm::cross(right, forward);
+
+        // Step 4: Create the translation vector, shift the world to the camera position
+        glm::vec3 translation(-eye.x, -eye.y, -eye.z);
+
+
+        // Step 5: Create the view matrix, 
+        //put the left, true up, and forward vectors into the first three rows of the matrix
+        //put the translation vector into the fourth row of the matrix
+        glm::mat4 viewMatrix(1.0f);
+        viewMatrix[0][0] = right.x;
+        viewMatrix[1][0] = right.y;
+        viewMatrix[2][0] = right.z;
+        viewMatrix[0][1] = trueUp.x;
+        viewMatrix[1][1] = trueUp.y;
+        viewMatrix[2][1] = trueUp.z;
+        viewMatrix[0][2] = -forward.x;
+        viewMatrix[1][2] = -forward.y;
+        viewMatrix[2][2] = -forward.z;
+        viewMatrix[3][0] = glm::dot(translation, right);
+        viewMatrix[3][1] = glm::dot(translation, trueUp);
+        viewMatrix[3][2] = glm::dot(translation, -forward);
+
+        // Step 6: Return the view matrix
+        return viewMatrix;
     }
 
 private:
